@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Code Arduino/ESP32</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .creator-header {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 20px;
+        }
+        
+        .config-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+        
+        .code-section {
+            flex: 2;
+            min-width: 500px;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .code-container {
+            background-color: #2d3e50;
+            color: #ecf0f1;
+            border-radius: 5px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+        
+        .sensor-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .sensor-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .board-selection {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .board-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .board-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .board-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .board-option img {
+            height: 60px;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            font-size: 0.9rem;
+            border-top: 1px solid #ddd;
+        }
+        
+        .copyright {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .config-section {
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="creator-header">
+            Développé par Dr.A.BLORFAN
+        </div>
+        
+        <header>
+            <h1>Générateur de Code Arduino/ESP32</h1>
+            <p>Choisissez votre capteur Grove, la carte et le port pour générer automatiquement le code C++</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="config-section">
+                <div class="form-group">
+                    <label>Sélectionnez votre carte :</label>
+                    <div class="board-selection">
+                        <div class="board-option selected" data-board="arduino">
+                            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iNSIgZmlsbD0iIzAwOTZENyIvPgo8cGF0aCBkPSJNMzAgMTVMMzAgNDUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTUgMzBMNDUgMzAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4K" alt="Arduino">
+                            <div>Arduino</div>
+                        </div>
+                        <div class="board-option" data-board="esp32">
+                            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iNSIgZmlsbD0iIzc0QjcyNiIvPgo8cGF0aCBkPSJNMzAgMTVMMzAgNDUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTUgMzBMNDUgMzAiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSI4IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KPC9zdmc+Cg==" alt="ESP32">
+                            <div>ESP32</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="sensor-select">Sélectionnez votre capteur Grove :</label>
+                    <select id="sensor-select">
+                        <option value="temperature">Capteur de Température</option>
+                        <option value="humidity">Capteur d'Humidité</option>
+                        <option value="light">Capteur de Lumière</option>
+                        <option value="button">Bouton</option>
+                        <option value="led">LED</option>
+                        <option value="sound">Capteur de Son</option>
+                        <option value="motion">Capteur de Mouvement</option>
+                        <option value="ultrasonic">Capteur Ultrasonique</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="port-select">Port de connexion :</label>
+                    <select id="port-select">
+                        <option value="A0">A0 (Analogique)</option>
+                        <option value="A1">A1 (Analogique)</option>
+                        <option value="A2">A2 (Analogique)</option>
+                        <option value="A3">A3 (Analogique)</option>
+                        <option value="D2">D2 (Digital)</option>
+                        <option value="D3">D3 (Digital)</option>
+                        <option value="D4">D4 (Digital)</option>
+                        <option value="D5">D5 (Digital)</option>
+                        <option value="D6">D6 (Digital)</option>
+                        <option value="D7">D7 (Digital)</option>
+                        <option value="D8">D8 (Digital)</option>
+                        <option value="I2C">I2C</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <button id="generate-btn">Générer le Code C++</button>
+                </div>
+                
+                <div class="sensor-info" id="sensor-info">
+                    <h3>Information sur le capteur</h3>
+                    <p>Sélectionnez un capteur pour voir ses détails</p>
+                </div>
+            </div>
+            
+            <div class="code-section">
+                <h2>Code C++ Généré</h2>
+                <div class="code-container" id="code-output">
+// Le code généré apparaîtra ici
+// Sélectionnez un capteur et cliquez sur "Générer le Code C++"
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Générateur de Code Arduino/ESP32 - Compatible avec les capteurs Grove</p>
+            <p class="copyright">Copyright © 2025 Dr.A.BLORFAN - Tous droits réservés</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const boardOptions = document.querySelectorAll('.board-option');
+            const sensorSelect = document.getElementById('sensor-select');
+            const portSelect = document.getElementById('port-select');
+            const generateBtn = document.getElementById('generate-btn');
+            const codeOutput = document.getElementById('code-output');
+            const sensorInfo = document.getElementById('sensor-info');
+            
+            // Informations sur les capteurs
+            const sensorDetails = {
+                temperature: {
+                    name: "Capteur de Température",
+                    description: "Mesure la température ambiante en degrés Celsius.",
+                    library: "DHT",
+                    pins: "A0, A1, A2, A3, D2, D3, D4, D5, I2C"
+                },
+                humidity: {
+                    name: "Capteur d'Humidité",
+                    description: "Mesure l'humidité relative de l'air en pourcentage.",
+                    library: "DHT",
+                    pins: "A0, A1, A2, A3, D2, D3, D4, D5, I2C"
+                },
+                light: {
+                    name: "Capteur de Lumière",
+                    description: "Détecte l'intensité lumineuse ambiante.",
+                    library: "Aucune",
+                    pins: "A0, A1, A2, A3"
+                },
+                button: {
+                    name: "Bouton",
+                    description: "Détecte l'appui sur un bouton poussoir.",
+                    library: "Aucune",
+                    pins: "D2, D3, D4, D5, D6, D7, D8"
+                },
+                led: {
+                    name: "LED",
+                    description: "Contrôle une LED pour l'allumer ou l'éteindre.",
+                    library: "Aucune",
+                    pins: "D2, D3, D4, D5, D6, D7, D8"
+                },
+                sound: {
+                    name: "Capteur de Son",
+                    description: "Détecte les niveaux sonores ambiants.",
+                    library: "Aucune",
+                    pins: "A0, A1, A2, A3"
+                },
+                motion: {
+                    name: "Capteur de Mouvement",
+                    description: "Détecte les mouvements dans son champ de vision.",
+                    library: "Aucune",
+                    pins: "D2, D3, D4, D5, D6, D7, D8"
+                },
+                ultrasonic: {
+                    name: "Capteur Ultrasonique",
+                    description: "Mesure les distances en utilisant des ondes ultrasoniques.",
+                    library: "Ultrasonic",
+                    pins: "D2, D3, D4, D5, D6, D7, D8"
+                }
+            };
+            
+            // Gestion de la sélection de la carte
+            boardOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    boardOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Mise à jour des informations du capteur
+            sensorSelect.addEventListener('change', function() {
+                const selectedSensor = this.value;
+                const details = sensorDetails[selectedSensor];
+                
+                sensorInfo.innerHTML = `
+                    <h3>${details.name}</h3>
+                    <p><strong>Description:</strong> ${details.description}</p>
+                    <p><strong>Bibliothèque nécessaire:</strong> ${details.library}</p>
+                    <p><strong>Ports compatibles:</strong> ${details.pins}</p>
+                `;
+            });
+            
+            // Génération du code
+            generateBtn.addEventListener('click', function() {
+                const selectedBoard = document.querySelector('.board-option.selected').dataset.board;
+                const selectedSensor = sensorSelect.value;
+                const selectedPort = portSelect.value;
+                
+                // Générer le code en fonction des sélections
+                const code = generateCode(selectedBoard, selectedSensor, selectedPort);
+                codeOutput.textContent = code;
+            });
+            
+            // Fonction pour générer le code C++
+            function generateCode(board, sensor, port) {
+                let code = '';
+                
+                // En-tête du code avec commentaires
+                code += `// Code généré pour ${board.toUpperCase()} avec ${sensorDetails[sensor].name}\n`;
+                code += `// Connecté au port ${port}\n`;
+                code += `// Généré automatiquement par Dr.A.BLORFAN - Ne pas modifier manuellement\n\n`;
+                
+                // Inclusions de bibliothèques
+                if (sensor === 'temperature' || sensor === 'humidity') {
+                    code += '#include <DHT.h>\n\n';
+                } else if (sensor === 'ultrasonic') {
+                    code += '#include <Ultrasonic.h>\n\n';
+                }
+                
+                // Déclarations de constantes et variables
+                code += `// Déclarations\n`;
+                
+                if (sensor === 'temperature' || sensor === 'humidity') {
+                    code += `#define DHTPIN ${port.startsWith('D') ? port.substring(1) : port}\n`;
+                    code += `#define DHTTYPE DHT11   // DHT 11\n\n`;
+                    code += `DHT dht(DHTPIN, DHTTYPE);\n\n`;
+                } else if (sensor === 'ultrasonic') {
+                    code += `// Le capteur ultrasonique nécessite généralement deux broches\n`;
+                    code += `// Assurez-vous de connecter TRIG et ECHO aux broches appropriées\n`;
+                    code += `Ultrasonic ultrasonic(${port.startsWith('D') ? port.substring(1) : port});\n\n`;
+                } else if (sensor === 'led') {
+                    code += `int ledPin = ${port.startsWith('D') ? port.substring(1) : port};\n\n`;
+                } else if (sensor === 'button') {
+                    code += `int buttonPin = ${port.startsWith('D') ? port.substring(1) : port};\n`;
+                    code += `int buttonState = 0;\n\n`;
+                } else {
+                    code += `int sensorPin = ${port.startsWith('A') ? port : (port.startsWith('D') ? port.substring(1) : port)};\n`;
+                    code += `int sensorValue = 0;\n\n`;
+                }
+                
+                // Fonction setup()
+                code += `void setup() {\n`;
+                code += `  Serial.begin(9600);\n`;
+                
+                if (sensor === 'temperature' || sensor === 'humidity') {
+                    code += `  dht.begin();\n`;
+                } else if (sensor === 'led') {
+                    code += `  pinMode(ledPin, OUTPUT);\n`;
+                } else if (sensor === 'button') {
+                    code += `  pinMode(buttonPin, INPUT);\n`;
+                }
+                
+                code += `  Serial.println("Démarrage du capteur...");\n`;
+                code += `}\n\n`;
+                
+                // Fonction loop()
+                code += `void loop() {\n`;
+                
+                switch(sensor) {
+                    case 'temperature':
+                        code += `  // Lecture de la température\n`;
+                        code += `  float temperature = dht.readTemperature();\n`;
+                        code += `  \n`;
+                        code += `  // Vérification des erreurs de lecture\n`;
+                        code += `  if (isnan(temperature)) {\n`;
+                        code += `    Serial.println("Erreur de lecture du capteur de température!");\n`;
+                        code += `    return;\n`;
+                        code += `  }\n`;
+                        code += `  \n`;
+                        code += `  Serial.print("Température: ");\n`;
+                        code += `  Serial.print(temperature);\n`;
+                        code += `  Serial.println(" °C");\n`;
+                        code += `  \n`;
+                        code += `  delay(2000); // Attendre 2 secondes entre les lectures\n`;
+                        break;
+                        
+                    case 'humidity':
+                        code += `  // Lecture de l'humidité\n`;
+                        code += `  float humidity = dht.readHumidity();\n`;
+                        code += `  \n`;
+                        code += `  // Vérification des erreurs de lecture\n`;
+                        code += `  if (isnan(humidity)) {\n`;
+                        code += `    Serial.println("Erreur de lecture du capteur d'humidité!");\n`;
+                        code += `    return;\n`;
+                        code += `  }\n`;
+                        code += `  \n`;
+                        code += `  Serial.print("Humidité: ");\n`;
+                        code += `  Serial.print(humidity);\n`;
+                        code += `  Serial.println(" %");\n`;
+                        code += `  \n`;
+                        code += `  delay(2000); // Attendre 2 secondes entre les lectures\n`;
+                        break;
+                        
+                    case 'light':
+                        code += `  // Lecture de la lumière\n`;
+                        code += `  sensorValue = analogRead(sensorPin);\n`;
+                        code += `  \n`;
+                        code += `  Serial.print("Niveau de lumière: ");\n`;
+                        code += `  Serial.println(sensorValue);\n`;
+                        code += `  \n`;
+                        code += `  delay(1000); // Attendre 1 seconde entre les lectures\n`;
+                        break;
+                        
+                    case 'button':
+                        code += `  // Lecture de l'état du bouton\n`;
+                        code += `  buttonState = digitalRead(buttonPin);\n`;
+                        code += `  \n`;
+                        code += `  if (buttonState == HIGH) {\n`;
+                        code += `    Serial.println("Bouton appuyé");\n`;
+                        code += `  } else {\n`;
+                        code += `    Serial.println("Bouton relâché");\n`;
+                        code += `  }\n`;
+                        code += `  \n`;
+                        code += `  delay(100); // Petit délai pour éviter les rebonds\n`;
+                        break;
+                        
+                    case 'led':
+                        code += `  // Contrôle de la LED\n`;
+                        code += `  digitalWrite(ledPin, HIGH);   // Allumer la LED\n`;
+                        code += `  Serial.println("LED allumée");\n`;
+                        code += `  delay(1000);                  // Attendre 1 seconde\n`;
+                        code += `  digitalWrite(ledPin, LOW);    // Éteindre la LED\n`;
+                        code += `  Serial.println("LED éteinte");\n`;
+                        code += `  delay(1000);                  // Attendre 1 seconde\n`;
+                        break;
+                        
+                    case 'sound':
+                        code += `  // Lecture du niveau sonore\n`;
+                        code += `  sensorValue = analogRead(sensorPin);\n`;
+                        code += `  \n`;
+                        code += `  Serial.print("Niveau sonore: ");\n`;
+                        code += `  Serial.println(sensorValue);\n`;
+                        code += `  \n`;
+                        code += `  delay(100); // Petit délai pour des lectures rapides\n`;
+                        break;
+                        
+                    case 'motion':
+                        code += `  // Détection de mouvement\n`;
+                        code += `  sensorValue = digitalRead(sensorPin);\n`;
+                        code += `  \n`;
+                        code += `  if (sensorValue == HIGH) {\n`;
+                        code += `    Serial.println("Mouvement détecté!");\n`;
+                        code += `  } else {\n`;
+                        code += `    Serial.println("Aucun mouvement");\n`;
+                        code += `  }\n`;
+                        code += `  \n`;
+                        code += `  delay(500); // Attendre 0.5 seconde entre les vérifications\n`;
+                        break;
+                        
+                    case 'ultrasonic':
+                        code += `  // Mesure de distance\n`;
+                        code += `  long distance = ultrasonic.read();\n`;
+                        code += `  \n`;
+                        code += `  Serial.print("Distance: ");\n`;
+                        code += `  Serial.print(distance);\n`;
+                        code += `  Serial.println(" cm");\n`;
+                        code += `  \n`;
+                        code += `  delay(500); // Attendre 0.5 seconde entre les mesures\n`;
+                        break;
+                }
+                
+                code += `}\n`;
+                
+                return code;
+            }
+            
+            // Initialiser les informations du premier capteur
+            sensorSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>
